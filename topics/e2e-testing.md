@@ -11,7 +11,8 @@ Practical guide for browser-based end-to-end testing using Playwright with data-
 - [Page Object Pattern](#page-object-pattern)
 - [Test Organization](#test-organization)
 - [Writing E2E Tests](#writing-e2e-tests)
-- [One test per acceptance criterion](#one-test-per-acceptance-criterion)
+- [Every criterion a test, the happy path end to end](#every-criterion-a-test-the-happy-path-end-to-end)
+- [Preconditions through the input ports](#preconditions-through-the-input-ports)
 - [Best Practices](#best-practices)
 - [Anti-Patterns](#anti-patterns)
 - [CI/CD Integration](#cicd-integration)
@@ -96,6 +97,27 @@ Pattern: `{context}-{element}-{action}` (kebab-case)
 - `buyer-continue-button`
 - `checkout-place-order-button`
 - `confirmation-message`
+
+### A marker, not a position
+
+**Rule: a locator names a stable marker of the element itself, never its position among siblings.**
+
+A `data-test` attribute is stable only as long as the locator relies on nothing else. A position does:
+
+```java
+// ❌ BAD: the second title within one parent — breaks when each task gets an entry of its own
+page.locator("//*[@data-test='task-title'][2]");
+
+// ✅ GOOD: the task this test created, found by its marker and the value the test gave it
+page.locator("[data-test='task']").filter(new Locator.FilterOptions().setHasText(title));
+```
+
+The first locator finds nothing as soon as a later change wraps each task in an element of its own, although
+the page is right. The test then changes without a change in behaviour — the property Kent Beck's *Test
+Desiderata* call *structure-insensitive* is lost. Where several elements carry the same marker, the test tells
+them apart by the data it created itself ([Test Levels](testing-levels.md#a-fresh-fixture-at-every-level)),
+or the markup gives each one a marker of its own (`data-task-id`). Filtering by the test's own unique value
+is not a selector by visible text: the value is the test's fixture, not the page's copy.
 
 ### Template Integration
 
@@ -329,7 +351,38 @@ public abstract class BaseE2ETest {
 
 ## Writing E2E Tests
 
-### Complete Test Example
+### A happy-path test
+
+A story's end-to-end test proves its happy path, and nothing before it: the preconditions come in through the
+input ports ([Preconditions through the input ports](#preconditions-through-the-input-ports)), the test performs
+the one interaction the story is about and asserts what the user sees.
+
+```java
+@DisplayName("Guest checkout")
+class PlaceOrderAsGuestE2ETest extends BaseE2ETest {
+
+    @Test
+    @DisplayName("A guest places an order for the items in the cart")
+    void placesAnOrderAsGuest() {
+        CartId cart = cartWith(unique("Desk lamp"));          // precondition, through the input port
+
+        ReviewPage review = ReviewPage.navigateTo(page, cart);
+        ConfirmationPage confirmation = review.placeOrder();  // the one interaction under test
+
+        assertTrue(confirmation.isOrderConfirmed());
+    }
+}
+```
+
+`cartWith` calls the use cases the pages call — add an item, enter buyer, delivery and payment — so the review page
+opens on a state the application itself produced. Each of those steps has an end-to-end test of its own, the
+happy path of the story that delivered it.
+
+### A journey test
+
+Only a journey test walks the whole way, page by page, to the outcome of an epic
+([Test Levels](testing-levels.md#smoke-test-happy-path-test-journey-test)). It is a regression guard over
+delivered stories, not a story's criterion, and it is green when it is written.
 
 ```java
 @DisplayName("Guest Checkout E2E Tests")
@@ -338,6 +391,8 @@ class CheckoutGuestE2ETest extends BaseE2ETest {
     @Test
     @DisplayName("Complete checkout flow as guest user")
     void completeGuestCheckoutFlow() {
+        // the journey: every step through the page, from the catalog to the confirmation
+
         // Step 1: Browse catalog and add product
         ProductCatalogPage catalog = ProductCatalogPage.navigateTo(page);
         ProductDetailPage detail = catalog.viewFirstProduct();
@@ -383,11 +438,19 @@ class CheckoutGuestE2ETest extends BaseE2ETest {
 
 ---
 
-## One test per acceptance criterion
+## Every criterion a test, the happy path end to end
 
-An end-user test earns its cost when it is the evidence for a stated criterion, and it is easiest to
-keep honest when the mapping is explicit: **one end-user test per acceptance criterion of a story**,
-recorded next to the criterion's key rather than guessed from test names.
+**Rule: every acceptance criterion of a story has a test. One scenario per story — its happy path — gets the
+end-to-end test; every other criterion is tested integrated, at the level of
+[Test Levels](testing-levels.md#the-happy-path-end-to-end-the-rest-integrated).**
+
+The exception is a criterion whose `Then` only a browser can observe — a countdown, a script's reaction to a
+click, a notification. It gets an end-to-end test too, and the plan says why (`browser-only: <why>`). A browser
+test per criterion tests the same wiring again, runs slower and fails for reasons that have nothing to do with
+the criterion.
+
+A test is easiest to keep honest when the mapping is explicit: each criterion's test is recorded next to the
+criterion's key rather than guessed from test names.
 
 ```markdown
 | criterion | test |
@@ -396,14 +459,14 @@ recorded next to the criterion's key rather than guessed from test names.
 | lists-newest-first | com.example.reporting.MonthlyReportPageTest#listsNewestFirst |
 ```
 
-Three rules keep that mapping meaningful.
+Three rules keep that mapping meaningful, at every level.
 
 **The criterion's key never appears in the test.** Not in its name, not in a display name, not in a
 comment. A test says what the user can observe (`showsEmptyState`), and the link between criterion
 and test lives in the table alone. A key written into a test name pins the test to a story that will
 be closed long before the test is deleted.
 
-**Red for the right reason, before the code exists.** A new end-user test must fail on its
+**Red for the right reason, before the code exists.** A new test must fail on its
 *assertion*, not on a missing class or a wiring error, and it must not be green before the behaviour
 is built. A test that is green too early proves nothing about the criterion — and the most common
 cause is a stub that returns the very answer the criterion expects, so a stub should throw instead of
@@ -414,7 +477,7 @@ the criterion does. A test rewritten to match the implementation has stopped bei
 
 ### When there is no browser to drive
 
-A criterion still needs an end-user test when the story has no user interface — and the right shape
+A story's happy path still needs an end-user test when the story has no user interface — and the right shape
 is then the highest level the project can actually run today, not a browser runner installed for the
 occasion:
 
@@ -498,6 +561,68 @@ Two variants, and a project picks one and says which:
 
 Mixing them by accident — a suite that starts the application and still reads a base URL — tests a
 different instance than the one it started.
+
+---
+
+## Preconditions through the input ports
+
+An end-to-end test is about one interaction: the click, the form, the page under test. Everything before it is
+precondition, and how it gets there decides whether the test is fast, stable and honest.
+
+### Fresh fixture, end to end
+
+**Rule: an end-to-end test builds its own preconditions, with data of its own, and reads nothing another test
+can change.**
+
+The rule of [Test Levels](testing-levels.md#a-fresh-fixture-at-every-level) holds here with more force: the
+suite shares one running application and often one store, so a test that reads what another one wrote fails in
+one order and passes in the other. Each test creates its own records — a title with a random part, a user of its
+own — and asserts only about them. A seeded record is shared: a test that changes it, or needs one of its values
+to be exact, creates its own instead.
+
+### Through the input ports, never through SQL
+
+**Rule: an end-to-end test puts its preconditions in place through the application's input ports, never by
+writing to the database.**
+
+The test is one more incoming adapter. It calls the same use cases the page calls, so every invariant of the
+domain holds for the data it creates, and a change to the schema does not break it. Rows written with SQL pass
+both by: the test builds a state the application could never reach, and it breaks on a renamed column the
+application handles fine. Clicking the preconditions through the pages is the other mistake: the test gets slow
+and fails on pages it is not about.
+
+```java
+@Test
+@DisplayName("Completes an open task")
+void completesAnOpenTask() {
+    String title = unique("Write report");
+    addTask.execute(new AddTaskCommand(owner, title));    // precondition, through the input port
+
+    TaskListPage list = TaskListPage.navigateTo(page);
+    list.complete(title);                                 // the one interaction under test
+
+    assertThat(list.task(title)).hasAttribute("data-state", "done");
+}
+```
+
+Where the test starts the application in its own process, it takes the input port from the wired application.
+Where the application runs beside the test, the entry that seeds it — an endpoint, a command — lives in the test
+source set or in a test profile, never in production code. A seeding endpoint that ships is a way past every
+check the page makes.
+
+A session is a precondition too. The test obtains it from an API or a token and hands it to the browser context;
+only the test of the login itself fills the login form.
+
+### Skipping the clicks loses no coverage
+
+**Rule: every step an end-to-end test puts in place directly has a test of its own that proves it through the
+surface.**
+
+The test above adds its task through the input port because adding a task has an end-to-end test of its own —
+the happy path of the story that delivered it. Only an epic's journey test walks the whole way, page by page,
+to the epic's outcome ([Test Levels](testing-levels.md#smoke-test-happy-path-test-journey-test)). A
+precondition that no test proves through the surface is a gap: write that test first, or click the step through
+here and say why.
 
 ---
 
@@ -658,4 +783,5 @@ e2e-tests:
 
 ## Related Documentation
 
+- [Test Levels](testing-levels.md) - Which scenario is tested at which level, and how a test at any level holds
 - [ArchUnit Governance](./archunit-governance.md) - Architecture testing
