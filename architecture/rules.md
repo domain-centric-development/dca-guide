@@ -915,7 +915,9 @@ surface that shows it.
 
 Two things the adapter must not do: expose a stack trace or an internal detail to the outside, and catch
 `Exception` or `RuntimeException` around a use case call. A blanket catch answers a defect of this
-application the same way as a refusal the customer caused.
+application the same way as a refusal the customer caused. A blanket catch that only cleans up and rethrows the
+caught failure unchanged answers nothing, so it is allowed — `catch (Exception e) { undo(); throw e; }`; wrapping
+it, returning or throwing another one is not (`DCA-ERR-010`, experimental).
 
 ### What a result does not do for you
 
