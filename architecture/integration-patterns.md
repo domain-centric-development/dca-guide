@@ -316,7 +316,9 @@ An aggregate answers questions about its own state. When a calculation combines 
 contexts, the use case retrieves them through output ports and passes immutable snapshots to a domain service.
 Moving a lookup behind a resolver/callback parameter does not change who owns the calculation. Neither the aggregate
 nor the service receives a repository or remote port. A domain-owned `DomainGateway` is an explicit exception with
-an effect and dependency rationale; a pure algorithmic strategy is different from a hidden external lookup.
+an effect and dependency rationale: it only reads, and a model method that needs it takes it as a parameter, passed in
+by the domain service or the use case. The model never holds one and never looks one up. A pure algorithmic strategy
+is different from a hidden external lookup.
 
 ```java
 // Domain service: the use case has already retrieved the article facts.

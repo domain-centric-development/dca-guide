@@ -84,6 +84,9 @@ A **DomainGateway** is a narrow, read-only interface in the Domain Layer, phrase
 - It is **not an OutputPort** — OutputPorts belong to the Application Layer (Hexagonal Architecture)
 - It is **not a Repository** — Repositories manage Aggregate Roots with their full lifecycle (CRUD)
 - A DomainGateway is **read-only** and returns only the data the Domain Service needs for its calculation
+- A DomainGateway is called by a **Domain Service, the Use Case, or a model method that receives it as a
+  parameter**. An Aggregate, Entity, Value Object, Factory or Specification that needs it takes it in the signature
+  of that method; it never holds one in a field and never looks one up from a registry
 
 ### Marker Interface
 
@@ -97,7 +100,8 @@ package dev.domaincentric.dca.buildingblocks.ddd.tactical;
  * Marker interface for Domain Gateways.
  *
  * <p>A Domain Gateway is a narrow, read-only interface defined in the domain layer
- * that allows Domain Services to retrieve data needed for domain logic.
+ * that Domain Services and use cases call to retrieve data needed for domain logic.
+ * A model method may receive it as a parameter; the model never holds or looks it up.
  * Unlike Repositories (which manage aggregate lifecycle via OutputPort),
  * Domain Gateways are tactical DDD patterns focused purely on data lookup.
  *
@@ -312,7 +316,7 @@ public class CalculateBundleDiscountUseCase implements CalculateBundleDiscountIn
 | **Responsibility**  | Aggregate lifecycle (CRUD)              | Read-only data query                     |
 | **Scope**           | Whole Aggregate Root                    | Narrow slice of data                     |
 | **Mutations**       | `save()`, `deleteById()`               | None                                     |
-| **Used by**         | Use Cases (Application Layer)           | Domain Services (Domain Layer)           |
+| **Used by**         | Use Cases (Application Layer)           | Domain Services, Use Cases, model methods it is passed to |
 | **Implemented by**  | Outgoing Adapter                        | Outgoing Adapter                         |
 
 ### Pros and Cons
@@ -549,6 +553,11 @@ static final ArchRule domain_gateway_interfaces_must_not_extend_output_port =
         .because("DomainGateways are tactical DDD patterns, not hexagonal OutputPorts");
 ```
 
+How the model gets a gateway is checked by the rule catalog: `DCA-TAC-027` (experimental) reports an aggregate,
+entity, value, factory or specification that holds a gateway in a field, returns one, obtains one from a registry or
+a static field of another type, or constructs an implementation. A gateway taken as a parameter and the calls on it
+pass; a domain service and the use case are not selected.
+
 ### Strategy/Callback Rules
 
 Since the Strategy/Callback Pattern defines no interface of its own in the Domain Layer, the existing ArchUnit rules are already sufficient:
@@ -598,6 +607,7 @@ must remain stable after a later aggregate mutation.
 Aggregates answer from their own state. The use case retrieves external facts through ports; domain services combine
 supplied immutable snapshots, with no repository or remote-port parameter. Moving a resolver/callback from a field to
 a method argument does not transfer that business responsibility into the aggregate. A domain-owned gateway needs
-an explicit rationale; local password hashing is an example of a computational capability, not a remote lookup.
+an explicit rationale; the aggregate receives it as a parameter and never holds or looks it up. Local password
+hashing is an example of a computational capability, not a remote lookup.
 Keep presentation enrichment separate. Field/dependency rules cannot prove semantic placement, so callback parameters
 remain a manual review item.

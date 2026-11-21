@@ -267,44 +267,44 @@ com.company.project
 │   │       ├── InventoryService.java (Output Port)
 │   │       └── DomainEventPublisher.java (Output Port)
 │   │
-│   └── adapter/
-│       ├── incoming/ (INCOMING ADAPTERS - call input ports)
-│       │   ├── web/
-│       │   │   ├── OrderPageController.java
-│       │   │   ├── dto/
-│       │   │   │   ├── CreateOrderWebRequest.java
-│       │   │   │   └── OrderWebResponse.java
-│       │   │   └── mapper/
-│       │   │       └── OrderWebMapper.java
-│       │   ├── api/
-│       │   │   └── OrderRestController.java
-│       │   ├── event/
-│       │   │   ├── OrderEventConsumer.java
-│       │   │   ├── dto/
-│       │   │   │   └── ExternalOrderEvent.java
-│       │   │   └── acl/
-│       │   │       └── ExternalEventToCommandMapper.java
-│       │   └── mcp/
-│       │       └── OrderMcpToolProvider.java (Model Context Protocol)
-│       │
-│       └── outgoing/ (OUTGOING ADAPTERS - implement output ports)
-│           ├── persistence/
-│           │   ├── JdbcOrderRepository.java (implements OrderRepository)
-│           │   └── SampleDataInitializer.java (Optional: for demo data)
-│           │   # Note: an InMemoryOrderRepository that stores copies is a test fake, in the test sources
-│           ├── payment/
-│           │   ├── PaymentGatewayAdapter.java (implements PaymentGateway)
-│           │   └── dto/
-│           │       └── PaymentRequest.java
-│           ├── inventory/
-│           │   └── InventoryServiceAdapter.java (implements InventoryService)
-│           └── messaging/
-│               ├── DomainEventPublisherAdapter.java (implements DomainEventPublisher)
-│               ├── event/
-│               │   ├── OrderCreatedEvent.java (Integration Event DTO)
-│               │   └── OrderCancelledEvent.java (Integration Event DTO)
-│               └── mapper/
-│                   └── OrderEventMapper.java
+│   ├── adapter/
+│   │   ├── incoming/ (INCOMING ADAPTERS - call input ports)
+│   │   │   ├── web/
+│   │   │   │   ├── OrderPageController.java
+│   │   │   │   ├── dto/
+│   │   │   │   │   ├── CreateOrderWebRequest.java
+│   │   │   │   │   └── OrderWebResponse.java
+│   │   │   │   └── mapper/
+│   │   │   │       └── OrderWebMapper.java
+│   │   │   ├── api/
+│   │   │   │   └── OrderRestController.java
+│   │   │   ├── event/
+│   │   │   │   ├── OrderEventConsumer.java
+│   │   │   │   ├── dto/
+│   │   │   │   │   └── ExternalOrderEvent.java
+│   │   │   │   └── acl/
+│   │   │   │       └── ExternalEventToCommandMapper.java
+│   │   │   └── mcp/
+│   │   │       └── OrderMcpToolProvider.java (Model Context Protocol)
+│   │   │
+│   │   └── outgoing/ (OUTGOING ADAPTERS - implement output ports)
+│   │       ├── persistence/
+│   │       │   ├── JdbcOrderRepository.java (implements OrderRepository)
+│   │       │   └── SampleDataInitializer.java (Optional: for demo data)
+│   │       │   # Note: an InMemoryOrderRepository that stores copies is a test fake, in the test sources
+│   │       ├── payment/
+│   │       │   ├── PaymentGatewayAdapter.java (implements PaymentGateway)
+│   │       │   └── dto/
+│   │       │       └── PaymentRequest.java
+│   │       ├── inventory/
+│   │       │   └── InventoryServiceAdapter.java (implements InventoryService)
+│   │       └── event/ (translator: domain event → integration event, and its publication)
+│   │           ├── DomainEventPublisherAdapter.java (implements DomainEventPublisher)
+│   │           └── OrderEventMapper.java
+│   │
+│   └── events/ (PUBLISHED CONTRACT - integration events other contexts consume)
+│       ├── OrderCreatedEvent.java (Integration Event)
+│       └── OrderCancelledEvent.java (Integration Event)
 │
 ├── customer/ (bounded context)
 │   ├── domain/

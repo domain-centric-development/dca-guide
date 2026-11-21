@@ -85,7 +85,7 @@
 - One transaction modifies one aggregate only
 - Eventual consistency between aggregates
 - Delete aggregate deletes all contained entities
-- Never inject repositories or remote services into aggregates. Use cases retrieve facts; domain services calculate over supplied snapshots. A callback parameter does not make external-data responsibility belong on the aggregate.
+- Never inject repositories or remote services into aggregates, and never hold a domain gateway there — a gateway reaches the aggregate only as a parameter of the method that needs it. Use cases retrieve facts; domain services calculate over supplied snapshots. A callback parameter does not make external-data responsibility belong on the aggregate.
 - Every change of state is a method of the root, named after what it means (`complete()`, `reopen()`). No adapter
   writes a lifecycle field — a status, a delivered flag, an applied mark — straight into storage: such a change has no
   guard and raises no event, and the state now has two ways in. The repository's adapter writes only what the
@@ -111,6 +111,16 @@
   domain service: a decision belongs to the aggregate, or to the use case that asks the service
   (`DCA-ADV-021`, experimental; `DCA-ADV-019` holds the model's part of it, `DCA-HEX-012` the incoming
   adapter's)
+
+### Domain Gateway Rules
+- A domain gateway is an interface in the domain layer, implemented by an outgoing adapter. It supplies a fact the
+  model does not hold or a computation bound to a technology, and never writes to the outside
+- **The model receives a domain gateway only as a parameter.** A domain service or the use case calls the gateway,
+  or passes it to the model method that needs it — `Account.register(..., hasher)`. An aggregate, an entity, a value,
+  a factory or a specification never holds one in a field, never looks one up from a registry and never builds an
+  implementation: the dependency stays in the signature, and the model keeps no reference to the outside between
+  two calls. A registry the model asks for its services is the service-locator form DCA leaves out (`DCA-TAC-027`,
+  experimental)
 
 ### Domain Event Rules (Internal to Bounded Context)
 - Domain Events are immutable
@@ -546,8 +556,8 @@ Rules:
 ## ERROR HANDLING RULES
 
 Every failure carries its own type, and only the adapter turns it into an answer. An expected refusal a caller
-answers is thrown or returned as a case of the use case's result — one way per bounded context; every other failure
-is an exception.
+answers is returned as a case of the use case's result, preferably, or thrown — one way per bounded context; every
+other failure is an exception.
 
 ### The kinds of failure
 
@@ -693,7 +703,7 @@ case refuses the input, a business rule of the model refused the change, a forei
 answer. Everything else — a defect, the system's own database or broker that does not answer, a malformed call, a
 stop — nobody can handle where it happens, and it travels as an exception to the place that can.
 
-DCA carries an expected refusal one of two ways. Both are complete, and neither is the default:
+DCA carries an expected refusal one of two ways. Both are complete; **returned is preferred**, thrown is allowed:
 
 - **Thrown.** The refusal is an exception: the model's domain exception, passed through, or a use-case exception
   the use case raises. The input port's signature names the success only. The context's exception handler maps
@@ -703,6 +713,11 @@ DCA carries an expected refusal one of two ways. Both are complete, and neither 
   end, a switch over the result names every case, and a new refusal is a compile error at every call site that
   must answer it. Every caller reads the result, also one with nobody to answer, and the use case catches each
   refusal of the model it can raise.
+
+**Returned is the preferred style.** The signature names every way the operation ends, the compiler holds every
+caller to it, and an exception stays what nothing at its place could foresee. A context throws its refusals where
+that weighs more - an existing code base whose contexts throw already, a team that answers every refusal in one
+handler - and the project records that choice like any other.
 
 **The choice is made per bounded context, and the project records it.** Every use case of a context carries its
 refusals the same way. No context mixes a returned refusal with a thrown one, so its call sites have one style and a
