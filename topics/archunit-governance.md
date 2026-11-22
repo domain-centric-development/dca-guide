@@ -272,10 +272,14 @@ Two mechanisms keep that silence from reading as success:
   switches the rule off with a recorded reason. `DCA-STR-012` does the same for the layers: it fails
   when no package carries one of the configured layer segments.
 
-A project without production code is none of these cases: there is nothing to govern yet. The import
-finds no class, the project's output holds none either, so `load` passes and says so in the report,
-and `DCA-STR-011` and `DCA-STR-012` pass as well. The suite is green until the first class exists;
-from then on both mechanisms apply.
+A project without production code is none of these cases: there is nothing to govern yet. A class
+that only starts the program is no production code either — a top-level class that extends and
+implements nothing, declares no field and no nested type, takes no constructor parameter and whose
+only declared method is `public static void main(String[])`, annotations allowed. That is the class an
+application generator writes, so a freshly generated project counts as empty. The import finds no
+other class, the project's output holds none either, so `load` passes and says so in the report, and
+`DCA-STR-011` and `DCA-STR-012` pass as well. The shape decides, not an annotation. The suite is green
+until the first class of another shape exists; from then on both mechanisms apply.
 
 The module that runs the architecture test therefore depends on every module that holds production
 code. Where a third-party artifact ships the project's own base package, narrow the import instead of
@@ -292,8 +296,10 @@ In .NET the assemblies are named instead of found: `DcaArchitecture.Load(layout,
 exactly what it is passed, so the test project references every production project and passes every
 assembly. `Load` refuses a run whose assemblies hold types of the project but none below the root
 namespace, and `DCA-STR-011` and `DCA-STR-012` cover the missing declarations there under the same ids.
-Assemblies without a single type of the project are a project without production code: `Load` passes
-with a notice, and so do both rules.
+Assemblies without a type of the project other than the one that starts the program are a project
+without production code: `Load` passes with a notice, and so do both rules. The type that starts the
+program is the `Program` the compiler writes for top-level statements, or a class whose only method is
+a static `Main` — so the application `dotnet new web` writes starts green.
 
 ### Adding Project-Specific Rules
 
