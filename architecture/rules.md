@@ -95,7 +95,7 @@
   from the aggregate the first time a rule changes
 - Two factories, two purposes: `create(...)` enforces creation invariants and registers the creation event; `reconstitute(...)` rebuilds a stored aggregate from persisted state and registers nothing. Persistence adapters use only the latter — rebuilding through `create` publishes a phantom creation on the next save
 - Domain events leave the aggregate through one call, `DomainEventPublisher.publishAndClearEvents(aggregate)`, after the save: dispatch everything, clear only when every listener returned. Iterating `domainEvents()` and calling `publish` per event is not the sanctioned form
-- Protect against lost updates with optimistic concurrency: version field on the root, incremented per state change; persistence rejects saves with a stale expected version
+- Protect against lost updates with optimistic concurrency: version field on the root, incremented per state change; persistence rejects saves with a stale expected version. The refusal is a conflict of the repository's save, not a failure of the domain: nothing was written, the caller loads the aggregate again and decides (in Rust a `PortError` of the kind `Conflict`)
 
 ### Domain Service Rules
 - Domain Service is stateless
