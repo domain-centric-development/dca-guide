@@ -260,13 +260,22 @@ violations. Every rule about it then passes.
 
 Two mechanisms keep that silence from reading as success:
 
-- `load` refuses an import that found no class below the base package. A misspelt base package and a
-  test module that depends on no production module both end as a failed test with a message, not as a
-  green suite.
+- `load` refuses an import that found no class below the base package while the project's own output
+  — the directories on the test class path, test output and the DCA libraries left out — holds
+  production classes elsewhere. A misspelt base package ends as a failed test that names one of those
+  classes, not as a green suite. A test module that depends on no production module ends the same way
+  when it has code of its own; when it has none, its siblings reach it only as jars, and a jar of a
+  sibling module cannot be told from a third-party library.
 - `DCA-STR-011` fails when no package declares `@BoundedContext`. The structural rules govern a module
   by its layers and need no declaration; the context-map and isolation rules select over the declared
   contexts, and without one they assert nothing. A code base that deliberately declares no context
-  switches the rule off with a recorded reason.
+  switches the rule off with a recorded reason. `DCA-STR-012` does the same for the layers: it fails
+  when no package carries one of the configured layer segments.
+
+A project without production code is none of these cases: there is nothing to govern yet. The import
+finds no class, the project's output holds none either, so `load` passes and says so in the report,
+and `DCA-STR-011` and `DCA-STR-012` pass as well. The suite is green until the first class exists;
+from then on both mechanisms apply.
 
 The module that runs the architecture test therefore depends on every module that holds production
 code. Where a third-party artifact ships the project's own base package, narrow the import instead of
@@ -281,8 +290,10 @@ DcaArchitecture.load(
 
 In .NET the assemblies are named instead of found: `DcaArchitecture.Load(layout, assemblies)` reads
 exactly what it is passed, so the test project references every production project and passes every
-assembly. `Load` refuses a run whose assemblies hold no type below the root namespace, and
-`DCA-STR-011` covers the missing declaration there under the same id.
+assembly. `Load` refuses a run whose assemblies hold types of the project but none below the root
+namespace, and `DCA-STR-011` and `DCA-STR-012` cover the missing declarations there under the same ids.
+Assemblies without a single type of the project are a project without production code: `Load` passes
+with a notice, and so do both rules.
 
 ### Adding Project-Specific Rules
 
