@@ -160,7 +160,8 @@ checkout/
    result and any use-case-specific output port stay together in the use-case package.
 4. **`application/shared` stays context-wide.** Repository and Store interfaces continue to live there
    (`DCA-TAC-014`, `DCA-TAC-019`); there is no `application/{feature}/shared`. A port used by one use case stays
-   with that use case, a port used by several belongs in `application/shared`. The same applies to a use-case
+   with that use case, a port used by several belongs in `application/shared` (`DCA-USE-023`, experimental: a
+   port declared in one use case's package that another use case uses is reported). The same applies to a use-case
    exception: it stays with its use case, and moves to `application/shared` when several use cases raise it. An
    output-port exception sits beside the port that declares it. In a context that returns its refusals, an expected refusal has no file of its own: it is a
    case nested in its use case's result.

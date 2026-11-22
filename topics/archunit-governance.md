@@ -771,6 +771,14 @@ input-port implementations are valid. In .NET, `DCA-NET-003` separately validate
 `IUseCase<TIn,TOut>.ExecuteAsync(input, CancellationToken)` returning `Task<T>` through
 the interface map; it does not count declared public methods.
 
+An output port belongs to the use case that alone uses it, or to `application/shared` once a second one
+does (`DCA-USE-023`, experimental). The rule takes every output-port interface declared in a use case's
+package — the package of an operation, as `DCA-USE-016` selects it, and everything below it — and reports
+it when a class of another use case's package depends on it, naming the port, its use case and the others.
+A port declared in one use case and used by another changes with a use case it does not belong to, and it
+grows methods only the other one calls. Ports in `application/shared`, in a feature package or directly in
+the application package are not selected; adapters do not count.
+
 For every declared ACL interaction, the matching adapter must contain a class that
 uses that upstream's channel contract and the declaring context's own domain or
 application model (`DCA-MAP-008`). Two translators for different upstreams may share
