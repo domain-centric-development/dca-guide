@@ -801,7 +801,9 @@ a story would have to invent one to get past its red test. Such a change is a ba
 (`kind: task`): no criterion, a sentence of what changes in the code, and — where it settles a judge's finding — the
 finding rows it closes. It runs plan, build, tidy, judge and document; there is no test stage, because there is
 nothing new to prove. Its evidence is everything proven before: the build and tidy gates run the whole suite, and a
-test that existed before the task may not change. The judge asks the one question that tells the kinds apart —
+test that existed before the task may not change. Nor may the spec, with one exception: a task that regroups a
+context by feature moves criteria between its features — key and text as they are, a new feature with its glossary
+entry — and anything more is a story. The judge asks the one question that tells the kinds apart —
 would an actor notice? — and a yes makes it a story.
 
 The question also places what looks like a task and is not. A bug is a story: something an actor sees is wrong, and a
