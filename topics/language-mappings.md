@@ -97,6 +97,11 @@ Java package `hexagonal.port.in` / `.out`, .NET namespace `Hexagonal.Ports.In` /
 async only** — there is no synchronous twin — while the domain layer stays synchronous (a `DCA-NET` rule
 enforces both).
 
+In Rust every port that does I/O — a repository, a store, an event publisher — answers with a future
+(`async fn`, `impl Future` or the building blocks' `BoxFuture`, std only); an in-process provider such as a
+clock may stay synchronous. A synchronous program drives a use case with a small executor in its composition
+root, never inside the application (`DCA-RS-008`, experimental).
+
 | Concept | Java | C# |
 |---|---|---|
 | Input port marker | `InputPort` | `IInputPort` |
