@@ -113,6 +113,11 @@ application/{usecase}/              # flat: a small context
 application/{feature}/{usecase}/    # grouped: cohesive clusters have emerged
 ```
 
+Which of the two a context uses is its own choice until the project decides it for all of them: a project that
+wants every use case in a feature from the first one — so the structure never has to be redrawn — says so in the
+rule suite's configuration, and DCA-USE-014 then refuses a use case outside a feature (or, said the other way, one
+inside a feature). Without that line the rule asks only for one depth per context.
+
 A context that has grown into features:
 
 ```text
