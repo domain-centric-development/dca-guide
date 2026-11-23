@@ -72,7 +72,7 @@ delivered, and by whom, needs no tool: the front matter says it, and a `grep` li
 code, user and operations guides — written after the code, by people and by the stage that documents
 a story, which writes only what the code confirms. The rule of thumb: an intention that need not be
 built yet goes to `product/`; a statement the code could show goes to `docs/`. A context's glossary
-belongs to its spec — the language of what holds — not to the code's folders. Where the two places meet — the designed map against a map generated from
+belongs to its spec — the language of what holds — not to the code's folders, and not to the designed domain. Where the two places meet — the designed map against a map generated from
 the code — a difference is a finding, not a duplicate: a context planned and not built yet, or built
 without having been designed.
 
@@ -158,7 +158,13 @@ in them is invented: a stage that reads an invented look builds it.
 |---|---|
 | Bounded contexts | each context, its responsibility and its subdomain type (core, supporting, generic) |
 | Relationships | upstream and downstream, the pattern, where the translation happens, and the reason |
-| Glossary | one section per context: the terms and the operations as the people who own the domain say them, each with the word the code uses — until the context has code; then they move into its own glossary |
+
+`domain.md` holds no glossary. It describes the contexts, their subdomain types, their relationships and the
+domain as a whole; the details go into each context's own glossary, `spec/<context>/glossary.md`, from the moment
+the context is designed — before it has a line of code: the terms, the operations and the events as the people who
+own the domain say them, each with the word the code uses and its kind. The words shared by several contexts go
+into `spec/shared-kernel/glossary.md`. One place per word: a second copy beside the first drifts apart from it,
+and a stage that reads the stale one plans with words the context no longer uses.
 
 The glossary names **operations as well as terms**, because a verb is a modelling decision, not a
 translation. A domain word can name more than one operation with a different effect: the German
@@ -465,7 +471,7 @@ without changing the result.
 
 | Stage | Reads | Writes |
 |---|---|---|
-| plan | the story, the project description, the glossary and the generated context map if present | `.dca-factory/runs/<story>/plan.md` |
+| plan | the story, the project description, the story's context's glossary and the generated context map if present | `.dca-factory/runs/<story>/plan.md` |
 | test | the story, `plan.md` and the files it names | `.dca-factory/runs/<story>/tests.md` — with the criterion-to-test table |
 | build | the story, `plan.md`, `tests.md` and the files they name | `.dca-factory/runs/<story>/build.md` |
 | tidy | the story, `plan.md`, `build.md`, the files the story changed | `.dca-factory/runs/<story>/tidy.md` |
