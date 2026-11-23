@@ -304,6 +304,21 @@ finding before the code exists, not after.
 A `status` field (`draft` / `approved` / `superseded`) carries the one thing no script can check: a
 human released this story for building. The most expensive mistake is well-built wrong code.
 
+**A run asks no one.** Before its questions are asked, a drafted story is read by two readers that
+did not write it, each in a context of its own: one explains the story back — what is built, for
+whom, what is observable at the end — and the paraphrase is compared with the story; the other reads
+it against its sources — the context's glossary and spec, the stack profile, the code the story
+names and the rules the profile switches on — and lists what contradicts them, what two readings
+would build differently, what seems to hold already and what the rules would refuse. Where a source
+decides, the story is corrected without a question; the cited file, line and word are checked by a
+script first, so an invented source becomes a question, never a correction. What stays open joins the
+question pass below. The record — the story's digest, each reader's state, every row and what became
+of it — lies beside the story as `review.md`, and from the contract that brings it a release waits for
+it. A question a run still asks is checked against it: if the story's sources showed it, the miss is
+counted, and its correction goes into the readers' brief or into a script of the backlog check. The
+critic also places the story — one right solution with its context in the sources, or several by taste
+— and where a look at acceptance is asked for, only the second waits for it.
+
 **A story is planned when it is written, not when it runs.** A question the story leaves open stops
 the plan stage later, at the moment nobody is there to answer it. So before a story is released, the
 backlog skill goes through a fixed list of questions against the story, the project description and
