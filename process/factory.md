@@ -898,6 +898,11 @@ instructions where they already say it. At most `cleanup.open` (3) such drafts w
 first; a person releases one like any task. `lessons --cleanup` lists the candidates without writing. The site is
 cleaned before an agent copies what lies there.
 
+A row names where its finding was seen; the plan finds it in today's code, and one no longer there is closed with the
+rest, listed as already fixed. A row whose fix would change what an actor sees stays open and becomes a story. In a
+task that cleans a test class, a helper may move into the test support and a duplicate test may go, as long as every
+assertion is still made.
+
 ### What the factory knows, it writes itself
 
 The list of files a stage changed is the factory's to know: the gate after the stage writes it into the hand-over,
