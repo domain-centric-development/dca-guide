@@ -889,6 +889,15 @@ none of it; the skill that owns the place does.
 back in three more stories. Then the place did not hold, and the lesson returns with the place it was
 given. *Not now* returns once the evidence has grown; *never* does not return.
 
+### What is left lying is cleaned up
+
+A lesson stops new findings of a class; it does not remove the old ones. Where the open findings of one class in one
+bounded context reach `cleanup.after` (10 by default), the factory drafts one task under the `cleanup` epic that
+closes them and names the rule the code should follow — the place the class's lesson chose, the project's
+instructions where they already say it. At most `cleanup.open` (3) such drafts wait at a time, the largest class
+first; a person releases one like any task. `lessons --cleanup` lists the candidates without writing. The site is
+cleaned before an agent copies what lies there.
+
 ## Without a session: requests
 
 A person acts on the factory in one of two ways. In a session they talk to an agent, which runs the skill at once
