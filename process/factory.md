@@ -691,17 +691,17 @@ flowchart LR
   integrate --> gate_after_integrate
   gate_after_integrate --> delivered
   plan -. "again" .-> plan
-  gate_after_test -. "again · 20 checks" .-> test
+  gate_after_test -. "again · 24 checks" .-> test
   build -. "A green test is the version that was seen red<br>A changed test is recorded red again before building<br>A test that cannot pass goes back to the test stage" .-> test
-  gate_after_build -. "again · 14 checks" .-> build
+  gate_after_build -. "again · 19 checks" .-> build
   tidy -. "A green test is the version that was seen red<br>A changed test is recorded red again before building" .-> test
-  gate_after_tidy -. "again · 14 checks" .-> tidy
+  gate_after_tidy -. "again · 18 checks" .-> tidy
   judge -. "again" .-> judge
   judge -. "The judge decides whether a story goes on" .-> build
   judge -. "The judge decides whether a story goes on" .-> test
-  gate_after_document -. "again · 10 checks" .-> document
+  gate_after_document -. "again · 13 checks" .-> document
   document -. "A story waits for a person's acceptance before it counts as delivered" .-> plan
-  gate_after_integrate -. "again · 14 checks" .-> integrate
+  gate_after_integrate -. "again · 15 checks" .-> integrate
   integrate -. "A story reaches the main line through the integrate gate" .-> build
   classDef step fill:none,stroke:none,font-weight:bold
   classDef gate fill:#148f96,stroke:#148f96,color:#ffffff
