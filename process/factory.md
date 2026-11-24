@@ -898,6 +898,14 @@ instructions where they already say it. At most `cleanup.open` (3) such drafts w
 first; a person releases one like any task. `lessons --cleanup` lists the candidates without writing. The site is
 cleaned before an agent copies what lies there.
 
+### What the factory knows, it writes itself
+
+The list of files a stage changed is the factory's to know: the gate after the stage writes it into the hand-over,
+and the stage writes only why. A refused architecture suite names the rules its failing test cases carry — the same
+`DCA-…` ids in every language's report — so a lesson forms per rule. Linters run under `lint:` as a check of their
+own, named by their command, never chained into the rule suite; the build and tidy stages run it in their own gate
+and correct what it finds.
+
 ## Without a session: requests
 
 A person acts on the factory in one of two ways. In a session they talk to an agent, which runs the skill at once
