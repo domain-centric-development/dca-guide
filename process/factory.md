@@ -911,6 +911,16 @@ and the stage writes only why. A refused architecture suite names the rules its 
 own, named by their command, never chained into the rule suite; the build and tidy stages run it in their own gate
 and correct what it finds.
 
+### Findings that are worth a row
+
+The reviewers write only findings anchored in a rule — a line of the project's instructions, a rule of the method, a
+glossary word — on the story's own lines; none is a good result, a matter of taste is no finding, and a finding the
+project already holds open is referenced, not written again. Tidy marks a review finding of its change `fixed-by-tidy`
+or leaves it `open` with a reason; the judge checks the fixed ones, and a claimed fix that was not made is a major.
+Lessons count every row, open counts and cleanup only `open` ones; a finding made in a cleanup task feeds no lesson of
+the class it cleans. An applied answer leaves a story's review standing, and the gate before a stage ignores that
+stage's stale hand-over.
+
 ## Without a session: requests
 
 A person acts on the factory in one of two ways. In a session they talk to an agent, which runs the skill at once
