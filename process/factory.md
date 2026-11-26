@@ -304,12 +304,15 @@ finding before the code exists, not after.
 A `status` field (`draft` / `approved` / `superseded`) carries the one thing no script can check: a
 human released this story for building. The most expensive mistake is well-built wrong code.
 
-**A run asks no one.** Before its questions are asked, a drafted story is read by two readers that
+**A run asks no one.** Before its questions are asked, a drafted story is read by three readers that
 did not write it, each in a context of its own: one explains the story back — what is built, for
 whom, what is observable at the end — and the paraphrase is compared with the story; the other reads
 it against its sources — the context's glossary and spec, the stack profile, the code the story
 names and the rules the profile switches on — and lists what contradicts them, what two readings
-would build differently, what seems to hold already and what the rules would refuse. Where a source
+would build differently, what seems to hold already and what the rules would refuse; the third reads
+the project's own code as far as the change reaches and names the decisions its plan would otherwise
+stop for — a write across a context boundary, a type two contexts would share, a test that pins the
+behaviour the change alters — and the criteria that hold already. Where a source
 decides, the story is corrected without a question; the cited file, line and word are checked by a
 script first, so an invented source becomes a question, never a correction. What stays open joins the
 question pass below. The record — the story's digest, each reader's state, every row and what became
