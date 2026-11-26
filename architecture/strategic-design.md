@@ -6,6 +6,9 @@
 - **Open Host Service** - Published integration API
 - **Published Language** - Well-documented shared protocol
 
+Where the boundaries between contexts go, and how to find them by event storming, is in
+[Finding the bounded contexts](../process/finding-contexts.md).
+
 ## Shared Kernel Pattern (Strategic DDD)
 
 The **Shared Kernel** contains code shared across ALL bounded contexts within your application. It should be kept minimal and requires coordination between teams.

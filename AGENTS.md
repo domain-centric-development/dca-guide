@@ -87,6 +87,8 @@ process/               how work is delivered and decisions recorded
 ### `process/`
 - **factory.md** — delivering one story: the backlog contract, outcome events, the six stages with their
   hand-over files, the gates between them, and the two questions a run must hand to a human
+- **finding-contexts.md** — cutting a product into bounded contexts by event storming: the criterion, blind
+  passes, synthesis, three levels by what a wish sets off, moving running code one context at a time
 - **adr-template.md** — Architecture Decision Record template
 
 **Node paths in the knowledge catalog follow the file name, not the folder**: `topics/spring-modulith.md`

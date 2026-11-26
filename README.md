@@ -97,6 +97,7 @@ Process:
 | Document | What it is |
 |---|---|
 | [Factory](./process/factory.md) | Delivering one story: backlog contract, six stages, the gates between them |
+| [Finding Contexts](./process/finding-contexts.md) | Cutting a product into bounded contexts by event storming, checking a wish against the cut, moving running code one context at a time |
 | [ADR Template](./process/adr-template.md) | Recording an architectural decision |
 
 > **📝 Note on examples.** This guide uses generic examples (Order, Customer, Inventory) for
