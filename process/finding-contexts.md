@@ -28,6 +28,14 @@ both are deployed.
 
 Reading the event stream is how a context receives events, not a read of another's model.
 
+**Each context serves its own view; a view embeds another's part read-only.** The rule above is about a
+context's flow — what it needs to decide and go on. A screen is something else: it only shows. Each
+context serves its own view, and where that view shows another context's data, it embeds that
+context's part — a fragment, a read-only query of its api — as micro frontends do. Data a view only
+shows is never replicated into a context for the view's sake; events carry only what a context's own
+flow needs. No view decides anything, and a part whose context does not answer stays empty instead of
+taking the view down.
+
 If a context fails the test, the cut is wrong, not the test. Two places a cut usually breaks:
 
 - **A synchronous write into another context.** Ordering writes the order's status into Shipping's
