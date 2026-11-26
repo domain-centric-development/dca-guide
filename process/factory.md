@@ -941,6 +941,15 @@ that matters most there and the one thing to do about it — which item, the fac
 wish, and under the wish what became of each: written, asking back, failed, or the draft it became — a story, a
 task, a finding settled —, until that draft is released.
 
+A wish through the page is one thread, as it is one conversation in a session. Each wish opens a place of its own
+under the backlog: the person's words and the files beside them, the draft as it was written, what each fresh reader
+did with it — the comprehension reader's paraphrase, the critic's and the scout's rows, each corrected from a source
+or asked —, the questions they left, answered right there, the second reading, and the release. Beside the thread
+stands the draft as it is now. A wish's questions are answered in its thread, not under decide; decide keeps what a
+run asks and what waits for a look. Every step, its words and its order come from the factory's view of the wish
+(`factory.sh requests --wish <id>`), read from the request, the draft, the readers' record beside it and the decision
+records that name the request — so the page and any other view show the same thread.
+
 | | In a session | Through a request |
 |---|---|---|
 | who acts | the session's agent, in the chat | the factory, headless, with the tool the project names |
