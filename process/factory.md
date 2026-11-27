@@ -798,7 +798,8 @@ says so instead of answering it:
 **The question is a file, and so is the answer.** A run that stops writes the question as a record
 of its own — the story it blocks, the stage that asked, the options it sees, its recommendation —
 never into a chat and never as an answer. Whoever decides answers through a command — `answer <record>
-<option>`, with their name, the time and why; `accept <story>`, or the same with a correction, for a look at a
+<option>`, with their name, the time and why, or `answer <record> --own "<words>"` where none of the options says
+it — the words are then the answer the stage follows; `accept <story>`, or the same with a correction, for a look at a
 delivered story — and the command writes the answer into that record, commits it alone and records the event; a
 recommendation, a default, a timeout or an unsigned draft is not one. A skill that talks the answer through with the
 person runs the command too, and never writes the record or a story's state itself: a model that writes the file gets
