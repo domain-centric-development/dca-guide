@@ -797,8 +797,15 @@ says so instead of answering it:
 
 **The question is a file, and so is the answer.** A run that stops writes the question as a record
 of its own — the story it blocks, the stage that asked, the options it sees, its recommendation —
-never into a chat and never as an answer. Whoever decides writes the answer into that record with
-their name and the time; a recommendation, a default, a timeout or an unsigned draft is not one.
+never into a chat and never as an answer. Whoever decides answers through a command — `answer <record>
+<option>`, with their name, the time and why; `accept <story>`, or the same with a correction, for a look at a
+delivered story — and the command writes the answer into that record, commits it alone and records the event; a
+recommendation, a default, a timeout or an unsigned draft is not one. A skill that talks the answer through with the
+person runs the command too, and never writes the record or a story's state itself: a model that writes the file gets
+its form wrong now and then and leaves no event, so whatever counts answers would have to search the files for them.
+The other changes of a story's state are commands as well — `reopen`, `confirm-owned`, and `backlog release`,
+`supersede`, `deliver-by-hand`, `prove` —, each committing what it wrote and nothing else, and refusing with one line
+and nothing written where the files do not allow it.
 The stage that asked runs again with the answer in front of it — or, where the answer names an earlier
 one (an answer that changes a test goes back to the test stage), that one — and a check that reads the record
 — not the stage's word — refuses the story while the question is open and marks the record applied
