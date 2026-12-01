@@ -325,6 +325,7 @@ adapter behind it does. Nothing above this line depends on the answer.
 - Output Port uses domain language and types
 - Output Port implemented by adapters
 - Output Port has no framework dependencies
+- Output Port carries one purpose — one aggregate's persistence or one external capability; when its methods split into groups that disjoint sets of callers use, it is two ports (a god port): split it along the caller groups. A method count is only a prompt to look at the callers, never the criterion
 - Output Port belongs to application layer
 - Repository interfaces are Output Ports
 - Event Publisher interfaces are Output Ports

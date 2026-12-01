@@ -313,8 +313,11 @@ would build differently, what seems to hold already and what the rules would ref
 the project's own code as far as the change reaches and names the decisions its plan would otherwise
 stop for — a write across a context boundary, a type two contexts would share, a test that pins the
 behaviour the change alters — and the criteria that hold already. Where a source
-decides, the story is corrected without a question; the cited file, line and word are checked by a
-script first, so an invented source becomes a question, never a correction. What stays open joins the
+decides, the story is corrected without a question; a reader cites its source by an anchor — a glossary term or
+a heading, a criterion's key, a table row by its first cell, a code symbol by its definition — and the gate finds
+the anchor and the cited word in its section, so an invented source becomes a question, never a correction, and a
+line moved around the anchor stops nothing. A record from before anchors cites a line; where that line moved and
+the word stands elsewhere in the file, the record is stale and the readers read again. What stays open joins the
 question pass below. The record — the story's digest, each reader's state, every row and what became
 of it — lies beside the story as `review.md`, and from the contract that brings it a release waits for
 it. A question a run still asks is checked against it: if the story's sources showed it, the miss is
@@ -507,10 +510,11 @@ never as a question to a person.
 
 **The builder stages share one context, the judge never the builder's.** By default plan, test and
 build run one after another in a single context, each still writing its own file and each still gated.
-After the build gate the review perspectives read the built change, each in a context of its own; then
-tidy continues the builder's context where the tool can resume a session — a fresh one where it cannot —
-and fixes the review findings of its change. That costs less, because each stage builds on what the one before read instead of reading it
-again. What it gives up is that the build stage knows how the tests were written. The gate compensates
+After the build gate one review reads the built change in a context of its own; then tidy starts a fresh
+session, told what to read — the change, the list of changed files and the review's kept findings — and fixes
+the findings of its change. Resuming the builder's context for tidy re-read the whole build for a small change,
+so tidy does not. Sharing the builder stages still costs less, because each stage builds on what the one before
+read instead of reading it again. What it gives up is that the build stage knows how the tests were written. The gate compensates
 for that: it binds the red proof to the tests as they were seen failing, and a check outside the shared
 context confirms that the red proof exists and runs the build and tidy gates again. The judge starts in
 a context of its own, because a review by the context that wrote the code is the self-assessment the
@@ -591,13 +595,13 @@ The **tidy** stage is the refactor half of red–green–refactor, which the bui
 leaves undone. It works only inside the story's footprint, changes no test and changes no behaviour.
 A tidy stage that changes nothing and says why is finished, not skipped.
 
-The **judge** stage reviews the change from three perspectives that always run — Domain-Driven
-Design (the model and its language), hexagonal architecture (the boundaries and the direction of the
-dependencies) and clean code (the craft) — with a file and a line behind every finding, and returns
-one of three verdicts (below). The three are the outside view and name no method. A project adds
-further perspectives, the most common one being the conformance to its own architecture — for a
-domain-centric one, its conventions, building blocks and rules; it cannot switch the three off,
-because a review without the boundaries is not a review of a domain-centric architecture.
+The **judge** stage decides whether the story goes on, and returns one of three verdicts (below). It does
+not review the change a second time: the one review before tidy checked it against the rule sets — by default
+Domain-Driven Design (the model and its language), hexagonal architecture (the boundaries and the direction of
+the dependencies) and clean code (the craft), the outside view that names no method. A project adds further rule
+sets, the most common one being the conformance to its own architecture — for a domain-centric one, its
+conventions, building blocks and rules. The judge checks every finding tidy marks fixed against the code and
+confirms the open ones, each with its anchor behind it.
 
 The **document** stage brings the glossary, the context map and the project's reader documentation
 in line with what the story changed, and it carries the same duty of proof as the code: every path,
@@ -696,17 +700,17 @@ flowchart LR
   integrate --> gate_after_integrate
   gate_after_integrate --> delivered
   plan -. "again" .-> plan
-  gate_after_test -. "again · 24 checks" .-> test
-  build -. "A green test is the version that was seen red<br>A changed test is recorded red again before building<br>A test that cannot pass goes back to the test stage" .-> test
-  gate_after_build -. "again · 19 checks" .-> build
+  gate_after_test -. "again · 26 checks" .-> test
+  build -. "A green test is the version that was seen red<br>A changed test is recorded red again before building<br>A test that cannot pass for its own code goes where the stage table routes it" .-> test
+  gate_after_build -. "again · 22 checks" .-> build
   tidy -. "A green test is the version that was seen red<br>A changed test is recorded red again before building" .-> test
-  gate_after_tidy -. "again · 18 checks" .-> tidy
+  gate_after_tidy -. "again · 20 checks" .-> tidy
   judge -. "again" .-> judge
   judge -. "The judge decides whether a story goes on" .-> build
   judge -. "The judge decides whether a story goes on" .-> test
-  gate_after_document -. "again · 13 checks" .-> document
+  gate_after_document -. "again · 15 checks" .-> document
   document -. "A story waits for a person's acceptance before it counts as delivered" .-> plan
-  gate_after_integrate -. "again · 15 checks" .-> integrate
+  gate_after_integrate -. "again · 16 checks" .-> integrate
   integrate -. "A story reaches the main line through the integrate gate" .-> build
   classDef step fill:none,stroke:none,font-weight:bold
   classDef gate fill:#148f96,stroke:#148f96,color:#ffffff
@@ -743,8 +747,8 @@ the review finding more is the project's to measure. A stage run in its own proc
 project — its skills, its settings, the craft the profile names — and not the plugins or servers of
 whoever starts it, so two people get the same pipeline.
 
-Two consequences. Adding a capability (a formatter, a second test source set, another review
-perspective) is a line in that file, not an edit to a stage. And a stage that would break in a
+Two consequences. Adding a capability (a formatter, a second test source set, another rule set
+for a writing stage to carry and the review to check) is a line in that file, not an edit to a stage. And a stage that would break in a
 project without your domain in it is wrong: the process is general, the project's knowledge is the
 project's.
 
@@ -926,6 +930,20 @@ and correct what it finds.
 
 ### Findings that are worth a row
 
+**One review, rule sets by id.** There is one review skill, which holds the procedure and the format, and a
+perspective is a rule set: a skill whose every rule carries a stable id, written `{#<skill>/<slug>}` beside the rule.
+The rule sets a story is checked against are the carriers its writing stages load — plan, test, build and tidy —
+that declare rule ids, so what is checked is by construction what was written with; a rule of a skill no writing
+stage carries is dropped as `not-a-stage-carrier`. The runner starts one review process per story with all of them.
+A project's own skill with rule ids counts the same way once a person names it as a carrier; the setup check
+proposes it and never adds it.
+
+**A finding is anchored or dropped.** The review writes one block per finding: the place, the anchor — a line of
+the project's instructions, `rule:<skill>/<slug>`, or `term:<word>` from the glossary —, the severity, `must-fix`
+or `should-fix`, and the defect. A deterministic sift keeps only findings whose anchor resolves and whose line the
+story changed, writes them into `reviews.md`, the one file tidy and the judge read, and counts the dropped ones
+with their reason; a report not in the form goes back to its reviewer once.
+
 The reviewers write only findings anchored in a rule — a line of the project's instructions, a rule of the method, a
 glossary word — on the story's own lines; none is a good result, a matter of taste is no finding, and a finding the
 project already holds open is referenced, not written again. Tidy marks a review finding of its change `fixed-by-tidy`
@@ -942,7 +960,10 @@ write a **request**: one file that says what they want, checked when it is writt
 once. The factory then is a process of its own: a page on the same machine shows its views, turns every press into
 a request and keeps the factory working them while it is open — a story that runs never holds a request up, and a
 story asked to run now takes the next free place before the backlog. Working the backlog off on its own is
-separate: `up` turns it on, `down` off, and nothing else stops with it.
+separate, and stopping is a verb, never a signal. `up` turns it on. `drain` turns it off and keeps the factory
+up: it takes no new story, and the stories that run finish. `drain --down` then ends the factory once the last of
+them is done. `down` ends it after its running stage. Each verb writes one record the factory reads between stages,
+between stories and while it waits, so the same word stops it on every system; the page's stop button is `drain`.
 
 The page opens on where the factory stands: the cycle's four steps side by side, each with its count, the one item
 that matters most there and the one thing to do about it — which item, the factory decides. Under them sits the
