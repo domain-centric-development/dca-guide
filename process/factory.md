@@ -949,9 +949,9 @@ judge: the rule is left out of the index, counted at its top, and a finding citi
 Which check holds which rule is written down where the check lives — the gate beside its checks, the rule suite beside
 its skill, each with the set and maturity of its rules — never in the rule set, which stays free of any method. A
 rule of the suite counts only where the project runs it: its set selected, not switched off or only warned, an
-experimental one opted in. Where the factory cannot tell, the rule stays in the review. A rule a check could hold, or
-one held by a check this project does not run, stays and is marked `checkable` with how, a candidate for the next
-check; a rule no check could hold needs a reader and carries no mark.
+experimental one opted in. Where the factory cannot tell, the rule stays in the review. Every other rule stays in the
+index as written. How a check could hold one stays with the holder, where a report or a lesson looks it up by the
+rule's id.
 
 **A finding is anchored or dropped.** The review writes one block per finding: the place, the anchor — a line of
 the project's instructions, `rule:<skill>/<slug>`, or `term:<word>` from the glossary —, the severity, `must-fix`
