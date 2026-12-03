@@ -938,6 +938,21 @@ stage carries is dropped as `not-a-stage-carrier`. The runner starts one review 
 A project's own skill with rule ids counts the same way once a person names it as a carrier; the setup check
 proposes it and never adds it.
 
+**The review loads each rule set's index.** A rule set reaches the reviewer as its index — the parts of a change it
+applies to, then one line per rule, its id and its words — written for the story from the skill as the project
+installs it; the skill itself is opened only to understand one rule. The procedure, the examples and the reasons stay
+out, so the review pays for the rules alone.
+
+**A rule a check holds is not reviewed.** The review checks only what no machine checks. Where a check holds a rule's
+condition in full — a check of the story gate, or a rule of the architecture rule suite — that check is the rule's
+judge: the rule is left out of the index, counted at its top, and a finding citing it is dropped as `held-by-check`.
+Which check holds which rule is written down where the check lives — the gate beside its checks, the rule suite beside
+its skill, each with the set and maturity of its rules — never in the rule set, which stays free of any method. A
+rule of the suite counts only where the project runs it: its set selected, not switched off or only warned, an
+experimental one opted in. Where the factory cannot tell, the rule stays in the review. A rule a check could hold, or
+one held by a check this project does not run, stays and is marked `checkable` with how, a candidate for the next
+check; a rule no check could hold needs a reader and carries no mark.
+
 **A finding is anchored or dropped.** The review writes one block per finding: the place, the anchor — a line of
 the project's instructions, `rule:<skill>/<slug>`, or `term:<word>` from the glossary —, the severity, `must-fix`
 or `should-fix`, and the defect. A deterministic sift keeps only findings whose anchor resolves and whose line the
