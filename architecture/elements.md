@@ -32,7 +32,7 @@ The application layer organizes business operations using a structured **Use Cas
 - **Command/Query** - Input model (Command for writes, Query for reads)
 - **Result** - Output model (standardized return type); where the context returns its refusals, sealed, with a success case and one case per expected refusal, when the operation can be refused
 - **Use-Case Exception** - A failure a use case throws (`UseCaseException`, under `InputPortException`): an expected refusal where the context throws its refusals
-- **Output-Port Exception** - A failure an output port's contract declares (`OutputPortException`), thrown by its adapter and caught by the use case — an expected conflict the store sees, or a foreign system behind the port that refused or did not answer; never a failure of the system's own infrastructure
+- **Output-Port Exception** - A failure an output port's contract declares (`OutputPortException`), thrown by its adapter and caught by the use case — an expected conflict the store sees, or a foreign system or a neighbouring context behind the port that refused or did not answer, whatever the transport; never a failure of the context's own store or broker
 - **Output Port** - Interface for a capability the application needs but does not own (repositories, other contexts, external systems, publishers, the caller's identity)
 
 **Organization:**

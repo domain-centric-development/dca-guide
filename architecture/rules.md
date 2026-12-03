@@ -696,8 +696,10 @@ answer for it: choose another provider, try again later, carry on without the ma
   (`PaymentProviderUnavailableException`) where the context throws. Either way the transaction rolls back.
 
 **Which systems are foreign is read from the context map, not decided per failure.** A system the context declares
-as an external system it talks to (`@ExternalUpstream`) is foreign; every other piece of infrastructure is the
-system's own. A failure of a foreign system that the port does not declare stays unexpected — the declaration is the
+as an external system it talks to (`@ExternalUpstream`) is foreign, and so is every neighbouring context: its
+failure is part of the port's contract and the adapter translates it whatever the transport — a REST call or an
+in-process call through the neighbour's `api/` — because the owner decides, not the transport. Only the context's
+own store and broker are its own infrastructure. A failure of a foreign system that the port does not declare stays unexpected — the declaration is the
 list of what the caller is meant to answer.
 
 A caller with nobody to answer — an event consumer — throws the case back as an exception, so the delivery is
@@ -1039,7 +1041,7 @@ transaction — a read-only use case refuses too; the rollback acts only where s
 - **Never call a remote-capable port inside the transaction.** A port that may leave the process (another context's API, a payment provider, a mail gateway) called inside `@Transactional` holds the database connection for the remote round trip; under load the pool runs dry, and a rollback cannot undo the remote effect
 - Use cases that need such a port **draw the boundary by hand** with `TransactionBoundary` (an application-layer execution abstraction — not a port; implemented in infrastructure): remote reads first, then `transactionBoundary.inTransaction(load, mutate, save, publish)`; remote effects after the commit, as a reaction to an integration event
 - **A remote effect inside the use case comes after the aggregate has agreed to it.** When the effect cannot wait for the commit — a payment intent, a reservation, a label — load the aggregate first and ask it: give it a method that asserts the preconditions of the mutating one and changes nothing (`assertReadyFor…()`). Otherwise the effect exists at the other system for an operation this system then refuses, and a rollback does not reach it
-- **Say what closes the remaining window.** The check cannot be atomic with the write, so either compensate on failure (call the port's release operation for the reference just made, re-throw the original failure or return its case, log a refused compensation rather than raising it) or make the effect idempotent under a key derived from the aggregate's identity. Compensation uses the port as it stands; idempotency changes its contract. Whichever is chosen, record that a process dying in between orphans the effect and only reconciliation finds it
+- **Say what closes the remaining window.** The check cannot be atomic with the write, so either compensate on failure (call the port's release operation for the reference just made, re-throw the original failure or return its case, log a refused compensation rather than raising it — refused meaning the port's declared failure or the release's own deadline, never a catch-all; only the outer catch around the operation may be widest, because it rethrows unchanged, DCA-ERR-010) or make the effect idempotent under a key derived from the aggregate's identity. Compensation uses the port as it stands; idempotency changes its contract. Whichever is chosen, record that a process dying in between orphans the effect and only reconciliation finds it
 - **Decide, then write.** A use case writes only once it can no longer refuse: every refusal — thrown or returned —
   comes before the first `save`. A refusal that can only come after a write is a wrong cut, two aggregates changed
   in one transaction
