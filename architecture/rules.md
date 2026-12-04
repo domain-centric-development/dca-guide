@@ -359,7 +359,7 @@ adapter behind it does. Nothing above this line depends on the answer.
 ### Repository Interface Rules
 - Repository interface in application layer
 - Repository returns Aggregate Roots only
-- One repository interface per Aggregate Root
+- One repository interface per Aggregate Root: of all output ports, at most one takes the root or returns it (unwrapped from Optional, List and other containers), and that one is its repository (`DCA-TAC-035`, experimental). Ids and values of the root may appear in any port; read models are not roots
 - Repository provides collection-like interface
 - Repository uses domain types, not DTOs
 - Repository manages object lifecycle
