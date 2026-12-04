@@ -163,12 +163,12 @@ a candidate for a context of its own.
 | Java | .NET | Rust | Python |
 |---|---|---|---|
 | `order/domain/model/` | `Order/Domain/Model/` (namespace `….Order.Domain.Model`) | `order::domain::model` (`domain/model/mod.rs`) | `order/domain/model/__init__.py` |
-| `order/domain/model/order/` | `Order/Domain/Model/Orders/` | `order::domain::model::order` | `order/domain/model/order/` |
+| `order/domain/model/order/` | `Order/Domain/Model/Order/` | `order::domain::model::order` | `order/domain/model/order/` |
 | `order/domain/model/OrderId.java` | `Order/Domain/Model/OrderId.cs` | `domain/model/order_id.rs`, re-exported from `model` | `order/domain/model/order_id.py` |
 
-Java and Python packages are lowercase, .NET namespaces PascalCase, Rust modules snake_case. In .NET a namespace with
-the same name as a type in it (`Model.Order.Order`) forces every caller outside it to qualify the type; the aggregate
-namespace takes the plural (`Model.Orders`), for every aggregate alike.
+Java and Python packages are lowercase, .NET namespaces PascalCase, Rust modules snake_case. The aggregate package takes the
+aggregate's name in the singular in every language, .NET included (`Model.Order`). There a type named like its
+namespace (`Model.Order.Order`) is referred to with a `using` alias or qualified where the name is ambiguous.
 In Rust, `model/mod.rs` declares the sub-modules and re-exports only what callers outside the model need.
 
 ### Rules
