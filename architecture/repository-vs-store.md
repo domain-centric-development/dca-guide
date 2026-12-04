@@ -55,6 +55,14 @@ store records. Three signs that a concept marked as a value or kept behind a sto
 - it is written through more than one port — one lifecycle with two ways in;
 - the rule that must hold on a change sits in a use case ("a value a person wrote is never overwritten").
 
+**Many entries decide nothing.** That a concept occurs many times says nothing about the port — orders are many
+aggregates, one per order. A store fits when the single entry has no identity that matters and no lifecycle: it is
+appended and then only queried — counted, checked for existence, searched — as login attempts are. A rule over the
+set of entries decides by how strictly it must hold. If it may be slightly off under concurrency — block a login after
+five failures, where a sixth that slips through does no harm — a store and a query decide it. If it must hold strictly
+on every change — no seat booked twice — the set itself is the aggregate: the performance with its seats, one boundary
+a concurrent write cannot break.
+
 The same test cuts the domain model into packages: a concept that passes gets an aggregate package of its own with
 root and repository; only values that fail it go into a concept module (see Cutting the domain model in the package
 structure).
@@ -65,6 +73,38 @@ must hold across all of them makes them one boundary). The repository's adapter 
 its ids are the same whether the adapter reads files today or a database later. A file adapter takes the digest of
 what it read as the aggregate's version and refuses a save whose expected digest no longer matches — the lost-update
 protection the aggregate rules ask for.
+
+## A specification as a query
+
+A specification exists so a port can be asked for what matches it. A repository or store method may take a
+`Specification<T>` parameter (`findAll(Specification<Order> spec)`); the use case builds the specification in the
+language of the domain and never sees a query.
+
+- **The domain declares the specifications.** Each leaf is a type of its own whose state is values — value objects,
+  ids, amounts — never a lambda: a lambda carries no data an adapter can read, so it cannot reach the database.
+- **The building blocks combine them.** `and`, `or`, `not`, `allOf` and `anyOf` build immutable composite types that
+  hold their operands as data. A project writes no combinators of its own.
+- **The outgoing adapter translates the tree.** It walks the composites generically and maps each leaf type to a
+  predicate through a mapping it owns — the SQL, the criteria, the filter document live there and nowhere else.
+- **A leaf it cannot translate is refused by name.** The adapter raises a named failure; it never falls back to
+  loading every entry and filtering in memory. `isSatisfiedBy` stays for the candidate already in hand — a guard in
+  the aggregate, a check in a use case, an in-memory adapter in a test.
+
+```java
+// domain: a leaf is data
+public record OverdueSince(LocalDate date) implements Specification<Invoice> {
+    public boolean isSatisfiedBy(Invoice invoice) { return invoice.dueDate().isBefore(date); }
+}
+
+// adapter: composites generically, each leaf by its own mapping
+String toWhere(Specification<Invoice> spec) {
+    if (spec instanceof AndSpecification<Invoice> s) return "(" + toWhere(s.left()) + " AND " + toWhere(s.right()) + ")";
+    if (spec instanceof NotSpecification<Invoice> s) return "NOT " + toWhere(s.negated());
+    // … OrSpecification, AllOfSpecification, AnyOfSpecification
+    if (spec instanceof OverdueSince s) return "due_date < '" + s.date() + "'";
+    throw new UntranslatableSpecificationException(spec);
+}
+```
 
 ## Decision matrix
 

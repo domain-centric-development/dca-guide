@@ -218,7 +218,7 @@ The [dca-ecommerce-sample-java](https://github.com/domain-centric-development/dc
   - `ddd.strategic` (+ `.relationships`) - @BoundedContext, @SharedKernel, @OpenHostService, @Upstream, @ExternalUpstream, @Partnership
   - `hexagonal.port.in` - InputPort, UseCase; `hexagonal.port.out` - OutputPort, Repository, Store, DomainEventPublisher, IntegrationEventPublisher
   - `application` - TransactionBoundary (execution abstraction, not a port)
-- **The project's `sharedkernel/` holds only**: `application/shared/` (application-specific shared ports, e.g. `IdentityProvider`), `domain/model/`, `domain/specification/`. The runtime adapters come from `dev.domaincentric:dca-spring` (`SpringDomainEventPublisher`, `SpringTransactionBoundary`, `InMemoryTransactionBoundary`, auto-configured); the Modulith verification test from `dev.domaincentric:dca-archunit-spring-modulith` (`DcaSpringModulithTest`). A Spring project pairs `dca-building-blocks` + `dca-spring` (production) with `dca-archunit` + `dca-archunit-spring-modulith` (test)
+- **The project's `sharedkernel/` holds only**: `application/shared/` (application-specific shared ports, e.g. `IdentityProvider`), `domain/model/`. The runtime adapters come from `dev.domaincentric:dca-spring` (`SpringDomainEventPublisher`, `SpringTransactionBoundary`, `InMemoryTransactionBoundary`, auto-configured); the Modulith verification test from `dev.domaincentric:dca-archunit-spring-modulith` (`DcaSpringModulithTest`). A Spring project pairs `dca-building-blocks` + `dca-spring` (production) with `dca-archunit` + `dca-archunit-spring-modulith` (test)
 - **Port Interface Hierarchy**:
   - `InputPort` - Marker interface for all input ports (driving adapters)
   - `OutputPort` - Marker interface for all output ports (driven adapters)
@@ -226,11 +226,11 @@ The [dca-ecommerce-sample-java](https://github.com/domain-centric-development/dc
   - `Repository<T, ID> extends OutputPort` - Base repository interface (Aggregate Roots only)
   - `Store extends OutputPort` - Persistence port for operational data without aggregate lifecycle
   - `DomainEventPublisher extends OutputPort` - Event publishing interface
-- **Specification Pattern**: Fully implemented in `sharedkernel/domain/specification/` with Composite, And, Or, Not specifications
+- **Specification Pattern**: the combinators (`and`, `or`, `not`, `allOf`, `anyOf` → the inspectable composites `AndSpecification`, `OrSpecification`, `NotSpecification`, `AllOfSpecification`, `AnyOfSpecification`) come from the building blocks beside `Specification<T>` (`ISpecification<T>` with the `Specifications` methods in .NET); the shared kernel declares none. Leaves are domain types holding values, never lambdas; the outgoing adapter translates the tree (repository-vs-store.md, "A specification as a query")
 - **Common Value Objects**: `Money.java`, `Price.java`, `ProductId.java`, `UserId.java` in `sharedkernel/domain/model/`
 
 ### Domain Layer
-- **Structure**: `model/`, `event/`, `service/`, `specification/` subdirectories
+- **Structure**: `model/` (one package per aggregate), `service/`, `readmodel/` subdirectories
 - **No separate**: `exception/` packages at domain level
 
 ### Adapter Layer

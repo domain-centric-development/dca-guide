@@ -91,12 +91,7 @@ sharedkernel/                      # @SharedKernel on package-info.java
 │   │   ├── Price.java             # Common price value object
 │   │   ├── ProductId.java         # Shared product identifier
 │   │   └── UserId.java            # Shared user identifier
-│   └── specification/             # Specification Pattern Implementation
-│       ├── CompositeSpecification.java
-│       ├── AndSpecification.java
-│       ├── OrSpecification.java
-│       ├── NotSpecification.java
-│       └── SpecificationVisitor.java
+│   #  Specification combinators (and, or, not, allOf, anyOf) come from the building blocks, not from here
 │
 └── (no adapters: the DomainEventPublisher and TransactionBoundary implementations
      come from the dca-spring dependency — see below)
@@ -247,7 +242,6 @@ logged in.
 - **Universal value objects** used by multiple contexts (Money, Price, shared IDs)
 - **Application-specific shared ports** with identical meaning in every context (an `IdentityProvider`)
 - **Shared adapters** that implement a library port once for the whole application — on Spring these come from `dca-spring` (`SpringDomainEventPublisher`, `SpringTransactionBoundary`); other frameworks write them here
-- **Specification pattern implementations** (CompositeSpecification, And/Or/Not specifications)
 - **Cross-cutting domain concepts** that have identical meaning everywhere
 
 📦 **Comes from the dependency, not written here:**

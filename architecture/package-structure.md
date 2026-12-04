@@ -108,7 +108,7 @@ aggregate has one sub-package.
 │   │   ├── {Aggregate}{Happened}.java     the domain events it raises
 │   │   ├── {Rule}Specification.java       specifications over it
 │   │   └── {Aggregate}...Exception.java   its domain exceptions
-│   ├── {process}/             a process manager's tracker — an aggregate of its own, driven by a use case
+│   ├── {process}/             a process manager's tracker — an aggregate when it passes the test (the usual case)
 │   ├── {other-aggregate}/     one package per aggregate root
 │   └── {concept}/             CONCEPT MODULE: a cluster of values no aggregate owns, named in the ubiquitous language
 ├── service/                   domain services — span aggregates by definition
@@ -162,8 +162,8 @@ several turn out to be aggregates. Ask before you name a concept module.
 | factory of one aggregate | that aggregate's package; a factory that builds from several aggregates is a domain service |
 | domain event | the package of the aggregate that raises it — the aggregate whose types construct it |
 | specification over one aggregate | that aggregate's package; one over two aggregates takes both and is a domain service |
-| generic specification combinators (and, or, not) | building blocks, not domain — no package of the model |
-| process manager | its tracker is an aggregate of its own, `model/<process>/`; the executive is a use case that drives it from events ([A process that spans several transactions](integration-patterns.md#a-process-that-spans-several-transactions)) |
+| generic specification combinators (and, or, not, allOf, anyOf) | building blocks, not domain — no package of the model |
+| process manager | its tracker is an aggregate of its own, `model/<process>/`, when it passes the aggregate test — identity (the process id), a lifecycle of steps, an invariant such as no step twice or no completion before the last step; a mere log of steps queried later is a store; the executive is a use case that drives it from events ([A process that spans several transactions](integration-patterns.md#a-process-that-spans-several-transactions)) |
 | repository interface | an output port in `application/shared/` — not in the aggregate package |
 | domain service, read model | `service/`, `readmodel/` — beside the model, they span aggregates |
 | integration event | the context's `events/` (or `api/`) segment — the published contract |
@@ -503,12 +503,7 @@ com.company.project
 │   │   │   ├── Price.java
 │   │   │   ├── ProductId.java  #  Shared product identifier
 │   │   │   └── UserId.java     #  Shared user identifier
-│   │   └── specification/ (Specification pattern implementations)
-│   │       ├── CompositeSpecification.java
-│   │       ├── AndSpecification.java
-│   │       ├── OrSpecification.java
-│   │       ├── NotSpecification.java
-│   │       └── SpecificationVisitor.java
+│   │   #  Specification combinators (and, or, not, allOf, anyOf): dca-building-blocks, beside Specification<T>
 │   └── common/
 │       └── annotation/ (Custom framework-free annotations read across contexts, e.g. AsyncInitialize.java)
 │

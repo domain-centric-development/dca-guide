@@ -11,7 +11,7 @@
   (see *Owned aggregates* in the rules)
 - **Domain Service** - Stateless operation on domain objects
 - **Domain Event** - Immutable record of domain occurrence (internal to bounded context)
-- **Specification** - Encapsulated business rule
+- **Specification** - Encapsulated business rule; a type whose state is values, combined by the building blocks (`and`, `or`, `not`, `allOf`, `anyOf`) into a tree an outgoing adapter translates into a query
 - **Factory** - Complex object creation logic
 - **Domain Exception** - A broken business rule, named in the ubiquitous language
 

@@ -653,8 +653,10 @@ the *tracker*:
 
 - **The executive is a use case.** It loads the tracker, decides the next step, records it, and issues the step's
   command through an output port.
-- **The tracker holds the progress.** It is an aggregate with the process's identity — or, where the process has no
-  invariant of its own, a store. Every event the process reacts to carries that identity.
+- **The tracker holds the progress.** It is an aggregate under `model/<process>/` when it passes the aggregate test —
+  the usual case: an identity (the process id), a lifecycle of steps, and an invariant such as no step twice and no
+  completion before the last step. Only a mere log of steps that is queried later is a store. Every event the process
+  reacts to carries the process id.
 - **Each step is a reaction.** A step's outcome arrives as an event; a transactional listener turns it into a
   command for the executive (see [Reacting to an event](#reacting-to-an-event)). One step, one transaction.
 
@@ -662,7 +664,7 @@ the *tracker*:
 flowchart LR
     E1["event: step done"] --> L["transactional listener"]
     L -- command --> X["executive<br><i>use case</i>"]
-    X -- "load · decide · save" --> T["tracker<br><i>aggregate or store</i>"]
+    X -- "load · decide · save" --> T["tracker<br><i>aggregate</i>"]
     X -- "next command" --> P["output port"]
 ```
 
