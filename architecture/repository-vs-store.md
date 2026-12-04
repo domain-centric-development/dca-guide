@@ -55,6 +55,10 @@ store records. Three signs that a concept marked as a value or kept behind a sto
 - it is written through more than one port — one lifecycle with two ways in;
 - the rule that must hold on a change sits in a use case ("a value a person wrote is never overwritten").
 
+The same test cuts the domain model into packages: a concept that passes gets an aggregate package of its own with
+root and repository; only values that fail it go into a concept module (see Cutting the domain model in the package
+structure).
+
 **Storage is the adapter's.** An aggregate is not a file and not a table. One file may hold one aggregate (the file
 name its id), several (one row each, each with its own state), or one aggregate may span several files (a rule that
 must hold across all of them makes them one boundary). The repository's adapter maps between the two; the model and

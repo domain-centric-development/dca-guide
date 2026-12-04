@@ -190,6 +190,7 @@ context project are the layers, PascalCase.
 |---|---|
 | `com.company.project.order` (package) | `Company.Project.Order` (project + namespace) |
 | `order/domain/model/` | `Order/Domain/Model/` |
+| `order/domain/model/order/` (one package per aggregate) | `Order/Domain/Model/Orders/` (plural, so the type `Order` stays unqualified) |
 | `order/application/placeorder/` | `Order/Application/PlaceOrder/` |
 | `order/application/{feature}/{usecase}/` | `Order/Application/{Feature}/{UseCase}/` |
 | `order/application/shared/` | `Order/Application/Shared/` |

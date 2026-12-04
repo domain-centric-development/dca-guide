@@ -85,7 +85,98 @@ This structure shows **ALL possible subdivisions** for a fully-featured bounded 
 - Moving files into new subdirectories is a simple refactoring
 - IDEs handle this automatically with refactoring tools
 
+One exception: the domain model is cut into one package per aggregate from the first aggregate on — see
+Cutting the domain model below.
+
 **The structure below is a REFERENCE showing all options, not a prescription to use everything from day one.**
+
+## Cutting the domain model
+
+`domain/model/` is always cut into one sub-package per aggregate. Not from a size on: a threshold is a judgement call
+two developers — or two agents — make differently, and the cut costs nothing in a small model. A model with one
+aggregate has one sub-package.
+
+```text
+{context}/domain/
+├── model/                     values two or more aggregates use — the lowest common package, never a shared/ folder
+│   ├── {Term}Id.java          an identity another aggregate refers to
+│   ├── {aggregate}/           AGGREGATE PACKAGE: the root, its entities, the values only it uses, its domain exceptions
+│   │   ├── {Aggregate}.java
+│   │   ├── {Entity}.java
+│   │   └── {Aggregate}...Exception.java
+│   ├── {other-aggregate}/     one package per aggregate root
+│   └── {concept}/             CONCEPT MODULE: a cluster of values no aggregate owns, named in the ubiquitous language
+├── event/                     domain events — often span aggregates, they stay where they are
+├── service/                   domain services — span aggregates by definition
+└── readmodel/                 read models
+```
+
+### Aggregate or concept module — the test comes first
+
+The cut starts with the question that decides between a repository and a store: **is the cluster an aggregate?**
+Four criteria, all must hold:
+
+1. **Identity** — it keeps one identity for its whole life, independent of where it lies.
+2. **Lifecycle by commands** — it is created, changed or ended by operations of the domain, each a method of the root.
+3. **Invariants on change** — a rule spanning its parts must hold after every change.
+4. **Its own transaction** — it can be changed alone, without another aggregate in the same transaction.
+
+A cluster that passes is an **aggregate package**: a root, a repository, its entities and the values only it uses. A
+**concept module** is only for values that fail the test — a calculation's inputs and outputs, a vocabulary, a
+format. Three signs that a concept module hides a missed aggregate:
+
+- it holds state that is loaded, changed and written back as a whole — a store method that replaces a whole state is a
+  repository's `save` without the aggregate;
+- one concept is written through more than one port;
+- the rule that must hold on a change sits in a use case instead of the model.
+
+In a context with a lot of process state most clusters look like value modules at first; asked the four questions,
+several turn out to be aggregates. Ask before you name a concept module.
+
+### Where a type goes
+
+| Type | Package |
+|---|---|
+| aggregate root | its own `model/<aggregate>/` — never two roots in one package, never a root directly in `model/` |
+| entity | the package of the aggregate root that holds it |
+| value only one aggregate uses | that aggregate's package |
+| value or identity two or more aggregates use | `model/` itself |
+| value cluster no aggregate owns (failed the test above) | `model/<concept>/`, named in the ubiquitous language |
+| value every context uses | the shared kernel — rare and coordinated |
+| domain exception | the package of the aggregate whose rule it names |
+| domain event, domain service, read model | `event/`, `service/`, `readmodel/` — unchanged |
+
+One aggregate package does not use another: the other aggregate is referenced by its identity, and an identity two
+aggregates need lives in `model/`. `model/` itself points down into no sub-package — a "shared" type that needs one
+aggregate's type belongs to that aggregate. Events, domain services, read models, the application and the adapters
+span aggregates and may use any of them.
+
+**Why.** The package shows the consistency boundary the transaction keeps: a reader finds an aggregate, its entities
+and its rules in one place, and a type that two aggregates share shows itself by sitting above them. The reference
+implementations DDD practitioners publish cut the same way — one package or folder per aggregate, shared values in the
+common package above. Evans' modules are concepts of the language; an aggregate is the default module, a concept
+module the exception for values that belong to none. A concept module that grows large and brings its own language is
+a candidate for a context of its own.
+
+### In each language
+
+| Java | .NET | Rust | Python |
+|---|---|---|---|
+| `order/domain/model/` | `Order/Domain/Model/` (namespace `….Order.Domain.Model`) | `order::domain::model` (`domain/model/mod.rs`) | `order/domain/model/__init__.py` |
+| `order/domain/model/order/` | `Order/Domain/Model/Orders/` | `order::domain::model::order` | `order/domain/model/order/` |
+| `order/domain/model/OrderId.java` | `Order/Domain/Model/OrderId.cs` | `domain/model/order_id.rs`, re-exported from `model` | `order/domain/model/order_id.py` |
+
+Java and Python packages are lowercase, .NET namespaces PascalCase, Rust modules snake_case. In .NET a namespace with
+the same name as a type in it (`Model.Order.Order`) forces every caller outside it to qualify the type; the aggregate
+namespace takes the plural (`Model.Orders`), for every aggregate alike.
+In Rust, `model/mod.rs` declares the sub-modules and re-exports only what callers outside the model need.
+
+### Rules
+
+Four experimental rules hold the cut, by the aggregate-root and entity roles and the configured model package:
+`DCA-TAC-028` (every root in a package of its own below the model package), `DCA-TAC-029` (an entity in the package
+of the root that holds it), `DCA-TAC-030` (no use between aggregate packages) and `DCA-TAC-031` (the model package
+depends on no sub-package). Whether a concept module is a missed aggregate is a review question; no rule sees it.
 
 ## Grouping use cases into features
 
@@ -221,11 +312,14 @@ com.company.project
 ├── order/ (bounded context)
 │   ├── domain/
 │   │   ├── model/
-│   │   │   ├── Order.java (Aggregate Root)
-│   │   │   ├── OrderId.java (Value Object)
-│   │   │   ├── OrderLine.java (Entity)
-│   │   │   ├── OrderStatus.java (Value Object/Enum)
-│   │   │   └── OrderAlreadyShippedException.java (Domain Exception — beside the model, no exception/ package)
+│   │   │   ├── OrderId.java (Value Object — an identity two aggregates use)
+│   │   │   ├── order/ (aggregate package)
+│   │   │   │   ├── Order.java (Aggregate Root)
+│   │   │   │   ├── OrderLine.java (Entity)
+│   │   │   │   ├── OrderStatus.java (Value Object/Enum)
+│   │   │   │   └── OrderAlreadyShippedException.java (Domain Exception — beside its aggregate, no exception/ package)
+│   │   │   └── returnrequest/ (aggregate package)
+│   │   │       └── ReturnRequest.java (Aggregate Root — refers to the order by OrderId)
 │   │   ├── service/
 │   │   │   └── PricingService.java (Domain Service)
 │   │   └── event/

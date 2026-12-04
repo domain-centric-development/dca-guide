@@ -122,6 +122,23 @@
   two calls. A registry the model asks for its services is the service-locator form DCA leaves out (`DCA-TAC-027`,
   experimental)
 
+### Domain Model Cut Rules
+- The domain model is cut into one package per aggregate, always: `model/<aggregate>/` holds the root, its entities,
+  the values only it uses and its domain exceptions; a value two or more aggregates use lives in `model/` itself; a
+  value cluster no aggregate owns is a concept module `model/<concept>/`, named in the ubiquitous language. Whether a
+  cluster is an aggregate is decided by the four criteria of an aggregate — identity, lifecycle by commands,
+  invariants on change, its own transaction — before it is filed as a concept module
+- **Every aggregate root lives in a package of its own below the model package** — never two roots in one package,
+  never a root directly in the model package (`DCA-TAC-028`, experimental)
+- **An entity lives in the package of its aggregate root** — the root whose state holds it, directly or through other
+  entities; an entity two aggregates hold is reported, an entity no root holds sits in an aggregate package
+  (`DCA-TAC-029`, experimental)
+- **One aggregate package does not use another.** The other aggregate is referenced by its identity, and an identity
+  or value two aggregates need lives in the model package. Domain events, domain services, read models, the
+  application and the adapters may use any aggregate package (`DCA-TAC-030`, experimental). It is the package-level
+  complement of `DCA-TAC-003`/`007`/`008`, which forbid holding another aggregate in a field
+- **The model package depends on no sub-package of it** — shared types never point down (`DCA-TAC-031`, experimental)
+
 ### Domain Event Rules (Internal to Bounded Context)
 - Domain Events are immutable
 - Domain Events use past tense naming (e.g., OrderCreated, not CreateOrder)
