@@ -124,7 +124,8 @@
 
 ### Domain Model Cut Rules
 - The domain model is cut into one package per aggregate, always: `model/<aggregate>/` holds the root, its entities,
-  the values only it uses and its domain exceptions; a value two or more aggregates use lives in `model/` itself; a
+  the values only it uses, its factories, its domain events, the specifications over it and its domain exceptions; a
+  value or exception two or more aggregates use lives in `model/` itself; a
   value cluster no aggregate owns is a concept module `model/<concept>/`, named in the ubiquitous language. Whether a
   cluster is an aggregate is decided by the four criteria of an aggregate — identity, lifecycle by commands,
   invariants on change, its own transaction — before it is filed as a concept module
@@ -134,10 +135,17 @@
   entities; an entity two aggregates hold is reported, an entity no root holds sits in an aggregate package
   (`DCA-TAC-029`, experimental)
 - **One aggregate package does not use another.** The other aggregate is referenced by its identity, and an identity
-  or value two aggregates need lives in the model package. Domain events, domain services, read models, the
-  application and the adapters may use any aggregate package (`DCA-TAC-030`, experimental). It is the package-level
+  or value two aggregates need lives in the model package. Domain services, read models, the application and the
+  adapters may use any aggregate package (`DCA-TAC-030`, experimental). It is the package-level
   complement of `DCA-TAC-003`/`007`/`008`, which forbid holding another aggregate in a field
 - **The model package depends on no sub-package of it** — shared types never point down (`DCA-TAC-031`, experimental)
+- **A domain event lives in the package of the aggregate that raises it** — the aggregate package whose types
+  construct it; an event two aggregates raise is reported; one only a domain service builds is left to review
+  (`DCA-TAC-032`, experimental)
+- **A specification over one aggregate lives in that aggregate's package** — the aggregate its methods take or its
+  supertype names; one over two aggregates is a domain service (`DCA-TAC-033`, experimental)
+- **A factory of an aggregate lives in that aggregate's package** — the aggregate its methods return; one that builds
+  from several aggregates is a domain service (`DCA-TAC-034`, experimental)
 
 ### Domain Event Rules (Internal to Bounded Context)
 - Domain Events are immutable
@@ -145,9 +153,9 @@
 - A domain event's name is the term plus the past participle of the operation's code word in the
   glossary: the operation *place* on an order gives `OrderPlaced`, never `OrderSubmitted` beside it
 - Domain Events represent something that happened in the domain
-- Domain Events are part of the domain model: `{context}/domain/model/`, or an own
-  `{context}/domain/event/` segment once the model package grows. `DCA-ADV-002` requires the
-  domain layer, not a segment within it
+- Domain Events are part of the domain model: they live in the package of the aggregate that raises them,
+  `{context}/domain/model/<aggregate>/` — there is no separate domain `event/` package (`DCA-TAC-032`,
+  experimental). `DCA-ADV-002` requires only the domain layer
 - Domain Events enable eventual consistency within bounded context
 - Domain Events emitted by aggregates during state changes
 - Domain Events published by use cases via DomainEventPublisher (Output Port)
@@ -197,8 +205,8 @@ flowchart TD
     DELIVER -- several --> BROKER["Message broker<br><i>Kafka, RabbitMQ, …</i>"]
 ```
 
-**Domain event** — part of the domain model, so `{context}/domain/model/` or an own
-`{context}/domain/event/` segment, whichever keeps the package readable. Named in the past
+**Domain event** — part of the domain model, so it lives beside the aggregate that raises it in
+`{context}/domain/model/<aggregate>/`. Named in the past
 tense (`OrderCreated`), may carry domain objects, carries a timestamp (`DCA-ADV-008`) and no
 schema version (`DCA-ADV-007`).
 

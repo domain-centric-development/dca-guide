@@ -179,7 +179,7 @@ com.company.project/
 ```
 
 ### Event Patterns
-- **Domain Events** - Internal to bounded context, part of the model (`domain/model/` or `domain/event/`)
+- **Domain Events** - Internal to bounded context, part of the model, beside the aggregate that raises them (`domain/model/<aggregate>/`)
 - **Integration Events** - Cross-context DTOs (in `events/`)
 - **Event Mappers** - Convert domain events to integration events
 

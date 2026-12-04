@@ -601,11 +601,11 @@ static final ArchRule aggregates_should_be_in_domain_model =
         .because("Aggregates belong in domain model package");
 
 @ArchTest
-static final ArchRule domain_events_should_be_in_domain_event_package =
+static final ArchRule domain_events_should_be_in_domain_model_package =
     classes()
         .that().implement(DomainEvent.class)
-        .should().resideInAPackage("..domain.event..")
-        .because("Domain Events belong in domain event package");
+        .should().resideInAPackage("..domain.model..")
+        .because("Domain Events live beside the aggregate that raises them");
 ```
 
 **Publishing the events is the use case's obligation.** Raising an event and storing the aggregate

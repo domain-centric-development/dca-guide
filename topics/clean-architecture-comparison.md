@@ -262,9 +262,8 @@ com.company.project
 com.company.project
 ├── order/ (bounded context)
 │   ├── domain/
-│   │   ├── model/ (Entities, VOs, Aggregates)
-│   │   ├── service/ (Domain Services)
-│   │   └── event/ (Domain Events)
+│   │   ├── model/ (one package per aggregate: root, entities, VOs, factories, domain events)
+│   │   └── service/ (Domain Services)
 │   ├── application/
 │   │   ├── port/
 │   │   │   ├── in/ (Input Ports)
