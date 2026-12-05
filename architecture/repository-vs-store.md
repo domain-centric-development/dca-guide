@@ -26,6 +26,7 @@ Records or queries operational data without an own aggregate lifecycle.
 - Append-/record-style semantics: `record()`, `count()`, `exists()`, `reset()` — lookup by key is allowed; no aggregate `save()` / `delete()` semantics
 - Extends the `Store` marker (`Store extends OutputPort`) — never the `Repository` marker
 - Implementation lives in `adapter.outgoing/`
+- Keeps the context's **own** operational data. A port that reads a neighbour context through its `api/` (an anti-corruption layer) is a plain output port, not a store
 
 ```java
 public interface LoginProtectionStore extends Store {
@@ -180,3 +181,7 @@ class JpaOrderRepository implements OrderRepository {
 
 Reconstitution goes through the aggregate's own reconstitution method, which raises no creation
 event — an adapter must never rebuild an aggregate by calling its creation factory.
+
+## Domain Gateway
+
+Neither a repository nor a store, and not an output port: a read-only interface in the domain layer, implemented by an outgoing adapter. By default the use case reads facts through output ports and passes them as parameters; a domain service receives a gateway only when the facts are too many to load up front or which facts are needed is known only during the computation. Its adapter may read through output ports — a repository, a neighbour context's `api/`. It is the read-only alternative to a repository in the domain, so no write happens there unnoticed.

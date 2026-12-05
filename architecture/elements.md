@@ -259,7 +259,7 @@ maps the answer to a route.
 - **Event Publisher Adapter** - Event publishing implementation
 - **External API Client** - Third-party service integration
 - **Presenter** - Formats use case output for external world
-- **Gateway** - Database/external system translation
+- **Domain Gateway Adapter** - Implements a read-only domain gateway; may read through output ports (a repository, a neighbour context's `api/`)
 
 ### Adapter Components
 - **Mapper** - Translation between layers
